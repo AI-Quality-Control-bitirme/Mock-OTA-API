@@ -2,7 +2,7 @@
 
 The agency sells rooms of several hotels: every room type belongs to one hotel.
 
-The response shapes match `FixtureOtaData` in AIP-Service's `app/tools/ota_data.py`, plus `data_version`.
+AIP-Service reads the responses with `HttpCatalogData` (`app/tools/catalog.py`).
 """
 
 import copy
