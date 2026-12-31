@@ -19,7 +19,7 @@ class ProductSummary(BaseModel):
     hotel_name: str = Field(description="The hotel that owns the room.", examples=["Kaz Dağları"])
     room_type: str = Field(examples=["SUP"])
     room_name: str
-    rate_plan: str = Field(examples=["NRF"])
+    rate_plan: str = Field(examples=["1002-PLAN"])
     rate_plan_name: str
 
 

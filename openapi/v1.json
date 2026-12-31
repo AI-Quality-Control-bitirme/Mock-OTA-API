@@ -1041,7 +1041,7 @@
             "type": "string",
             "title": "Rate Plan",
             "examples": [
-              "NRF"
+              "1002-PLAN"
             ]
           },
           "rate_plan_name": {

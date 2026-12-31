@@ -33,7 +33,7 @@ pip install -r requirements-dev.txt
 python -m ota_api
 ```
 
-- `GET http://127.0.0.1:8003/health` → `200 {"status": "ok", "service": "mock-ota-api", "version": "0.2.0", "data_version": "v4"}`
+- `GET http://127.0.0.1:8003/health` → `200 {"status": "ok", "service": "mock-ota-api", "version": "0.3.0", "data_version": "v4"}`. `data_version` changes after each catalog write.
 - Interactive API docs: `http://127.0.0.1:8003/docs`
 - Console: `http://127.0.0.1:8003/` ürün ekleme, fiyat takvimi, teklif hesaplama ve ses kaydı yükleme
 
@@ -74,8 +74,9 @@ Use **Oteller → Oteli düzenle → Oda ekle** to add rooms within a hotel. **+
 | `HOST` | `127.0.0.1` | Address to listen on. The container sets `0.0.0.0`. |
 | `PORT` | `8003` | Port to listen on (1–65535). |
 | `LOG_LEVEL` | `info` | `critical`, `error`, `warning`, `info` or `debug`. |
-| `CATALOG_PATH` | `ota_api/data/catalog.json` | Initial seed file. |
+| `CATALOG_PATH` | `ota_api/data/catalog.json` | Initial seed file. Docker uses `/data/catalog.json`. |
 | `DATABASE_PATH` | `data/ota.sqlite3` | SQLite file. Docker uses `/data/ota.sqlite3`. |
+| `ADMIN_SERVICE_URL` | `http://127.0.0.1:8001` | Admin-Backend. The console uses it for sign-in, recordings and call upload. Docker uses `http://admin-backend:8001`. |
 
 ## Test
 
@@ -100,12 +101,16 @@ ota_api/
   config.py          settings from environment variables
   catalog.py         catalog snapshots
   database.py        SQLite storage
+  migrate.py         upgrades older catalogs and seeded prices
   pricing.py         nightly quote calculations
   schemas.py         response models (the OpenAPI contract)
   main.py            FastAPI application factory and error format
   export_openapi.py  writes openapi/v1.json
   api/health.py      GET /health
   api/v1.py          GET /v1/... endpoints
+  api/console.py     console endpoints: catalog writes, recordings and upload
+  api/deps.py        catalog snapshot of a request
+  static/            console pages
   data/catalog.json  seed data (v4)
 openapi/v1.json      committed contract
 tests/               pytest tests
@@ -116,6 +121,14 @@ tests/               pytest tests
 [Kayıtlar](http://localhost:8003/#recordings) sayfası şirket yöneticisi ve İK hesaplarıyla açılır. Liste ve ses dosyaları, şirket erişimini kontrol eden Admin Backend üzerinden gelir. Her kayıt için puan kartına veya çağrı durumuna geçilebilir. Yerel WAV kopyalarını `recordings/` altında tutun. Bu klasör Git ve Docker derlemelerine dahil edilmez.
 
 Altı örnek görüşmede kullanılan anonim katalog [six-calls-catalog.json](docs/six-calls-catalog.json) dosyasındadır. Yeni bir yerel test veritabanı oluşturmak için depo kökünde aşağıdaki komutu çalıştırın. Var olan SQLite dosyaları otomatik olarak yeniden doldurulmaz.
+
+Windows (PowerShell):
+
+```powershell
+$env:CATALOG_PATH="docs/six-calls-catalog.json"; $env:DATABASE_PATH="data/six-calls.sqlite3"; $env:PORT="8004"; python -m ota_api
+```
+
+Linux / macOS:
 
 ```sh
 CATALOG_PATH=docs/six-calls-catalog.json DATABASE_PATH=data/six-calls.sqlite3 PORT=8004 python -m ota_api
